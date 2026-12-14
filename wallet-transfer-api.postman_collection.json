@@ -1,0 +1,231 @@
+{
+  "info": {
+    "name": "Wallet Transfer API & Coupon Collection",
+    "description": "Postman collection for testing Wallet Transfer API (MongoDB Transaction + Idempotency-Key), seeding test wallets, health check, and coupon redemption.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "fromUserId",
+      "value": "65f1a2b3c4d5e6f7a8b9c0d1",
+      "type": "string"
+    },
+    {
+      "key": "toUserId",
+      "value": "65f1a2b3c4d5e6f7a8b9c0d2",
+      "type": "string"
+    },
+    {
+      "key": "idempotencyKey",
+      "value": "idem-key-001",
+      "type": "string"
+    },
+    {
+      "key": "couponCode",
+      "value": "SAVE20",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Seed Sender & Receiver Wallets",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fromUserId\": \"{{fromUserId}}\",\n  \"toUserId\": \"{{toUserId}}\",\n  \"fromBalance\": 500,\n  \"toBalance\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/wallet/seed",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "wallet",
+            "seed"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Transfer Money (First Request)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotencyKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fromUserId\": \"{{fromUserId}}\",\n  \"toUserId\": \"{{toUserId}}\",\n  \"amount\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/wallet/transfer",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "wallet",
+            "transfer"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Transfer Money (Duplicate Idempotency-Key Retry)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotencyKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fromUserId\": \"{{fromUserId}}\",\n  \"toUserId\": \"{{toUserId}}\",\n  \"amount\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/wallet/transfer",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "wallet",
+            "transfer"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Transfer Money (Insufficient Balance -> 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "idem-fail-999"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fromUserId\": \"{{fromUserId}}\",\n  \"toUserId\": \"{{toUserId}}\",\n  \"amount\": 999999\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/wallet/transfer",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "wallet",
+            "transfer"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Redeem Coupon (C2)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/coupons/{{couponCode}}/redeem",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "coupons",
+            "{{couponCode}}",
+            "redeem"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
